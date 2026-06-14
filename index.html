@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>天一宛山湖 · 高三（3）班</title>
+
+  <style>
+    /* ════════════════════════════════════════════════════════
+       DESIGN TOKENS — 6 Apple-style themes
+       ════════════════════════════════════════════════════════ */
+    :root {
+      /* Light (default) */
+      --bg:             #f2f2f7;
+      --bg-glass:       rgba(255,255,255,0.62);
+      --bg-glass-heavy: rgba(255,255,255,0.80);
+      --text-1:         #1d1d1f;   /* primary   — main countdown */
+      --text-2:         #3c3c43;   /* secondary — current time   */
+      --text-3:         #636366;   /* tertiary  — date, label    */
+      --text-4:         rgba(60,60,67,0.38); /* dim — gaokao bar */
+      --accent:         #0071e3;
+      --border:         rgba(0,0,0,0.09);
+      --shadow-sm:      0 2px 12px rgba(0,0,0,0.08);
+      --shadow-md:      0 4px 28px rgba(0,0,0,0.10);
+      --transition:     0.6s cubic-bezier(0.4,0,0.2,1);
+    }
+    [data-theme="dark"] {
+      --bg:             #000000;
+      --bg-glass:       rgba(28,28,30,0.75);
+      --bg-glass-heavy: rgba(44,44,46,0.88);
+      --text-1:         #f5f5f7;
+      --text-2:         #ebebf5;
+      --text-3:         #8e8e93;
+      --text-4:         rgba(235,235,245,0.28);
+      --accent:         #2997ff;
+      --border:         rgba(255,255,255,0.11);
+      --shadow-sm:      0 2px 12px rgba(0,0,0,0.40);
+      --shadow-md:      0 4px 32px rgba(0,0,0,0.50);
+    }
+    [data-theme="blue"] {
+      --bg:             #dce8f8;
+      --bg-glass:       rgba(210,230,255,0.65);
+      --bg-glass-heavy: rgba(220,238,255,0.85);
+      --text-1:         #062040;
+      --text-2:         #124a8a;
+      --text-3:         #3a6aaa;
+      --text-4:         rgba(6,32,64,0.30);
+      --accent:         #0071e3;
+      --border:         rgba(0,80,200,0.12);
+      --shadow-sm:      0 2px 12px rgba(0,60,160,0.10);
+      --shadow-md:      0 4px 28px rgba(0,60,160,0.14);
+    }
+    [data-theme="cream"] {
+      --bg:             #f8f3ea;
+      --bg-glass:       rgba(250,244,232,0.72);
+      --bg-glass-heavy: rgba(252,248,240,0.88);
+      --text-1:         #2a1e0a;
+      --text-2:         #5c4418;
+      --text-3:         #8a6a3a;
+      --text-4:         rgba(42,30,10,0.28);
+      --accent:         #b5651d;
+      --border:         rgba(120,80,20,0.12);
+      --shadow-sm:      0 2px 12px rgba(80,50,10,0.08);
+      --shadow-md:      0 4px 28px rgba(80,50,10,0.11);
+    }
+    [data-theme="green"] {
+      --bg:             #e8f5ea;
+      --bg-glass:       rgba(220,245,224,0.68);
+      --bg-glass-heavy: rgba(232,250,236,0.86);
+      --text-1:         #082010;
+      --text-2:         #1a5c2e;
+      --text-3:         #3d8050;
+      --text-4:         rgba(8,32,16,0.28);
+      --accent:         #1d8348;
+      --border:         rgba(20,100,40,0.11);
+      --shadow-sm:      0 2px 12px rgba(10,80,30,0.08);
+      --shadow-md:      0 4px 28px rgba(10,80,30,0.11);
+    }
+    [data-theme="slate"] {
+      --bg:             #23262e;
+      --bg-glass:       rgba(40,44,54,0.78);
+      --bg-glass-heavy: rgba(52,56,68,0.90);
+      --text-1:         #eaedf4;
+      --text-2:         #c8ccd8;
+      --text-3:         #8890a8;
+      --text-4:         rgba(234,237,244,0.26);
+      --accent:         #5b9cf6;
+      --border:         rgba(255,255,255,0.09);
+      --shadow-sm:      0 2px 12px rgba(0,0,0,0.32);
+      --shadow-md:      0 4px 32px rgba(0,0,0,0.42);
+    }
+
+    /* ════════════════════════════════════════════════════════
+       RESET
+       ════════════════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    ::-webkit-scrollbar { display: none; }
+    html { scroll-behavior: auto; }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      font-family:
+        "PingFang SC", "SF Pro Display",
+        -apple-system, BlinkMacSystemFont,
+        "Helvetica Neue", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text-1);
+      transition:
+        background var(--transition),
+        color var(--transition);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      /* 内容占屏高约 80% → 顶部 padding 10vh，底部 6vh */
+      padding: 4.5vh 4vw 3vh;
+      min-height: 100vh;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* ════════════════════════════════════════════════════════
+       LAYOUT REGIONS
+       ════════════════════════════════════════════════════════ */
+    .page-header,
+    .page-main,
+    .page-footer {
+      width: 100%;
+      text-align: center;
+    }
+
+    /* ── PAGE HEADER ── */
+    .page-header { flex-shrink: 0; }
+
+    .school-line {
+      /* ① 学校名称 — 层级④，可远距读取 */
+      font-size: clamp(1.05rem, 1.7vw, 1.5rem);
+      font-weight: 500;
+      letter-spacing: 0.20em;
+      color: var(--text-3);
+      transition: color var(--transition);
+      line-height: 1.4;
+    }
+    .school-line .class-tag {
+      /* "高三（3）班" 轻微强调 */
+      color: var(--text-2);
+      font-weight: 600;
+      transition: color var(--transition);
+    }
+
+    /* ── PAGE MAIN ── */
+    .page-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      /* 层级间距：大屏舒适留白 */
+      gap: clamp(0.5rem, 1.4vh, 1.6rem);
+    }
+
+    /* 倒计时标签 — 层级③ */
+    .cd-label {
+      font-size: clamp(1.0rem, 1.8vw, 1.55rem);
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      color: var(--text-3);
+      transition: color var(--transition);
+    }
+
+    /* 主倒计时 — 层级① 最大元素 180px–300px */
+    .cd-main {
+      font-size: clamp(180px, 19vw, 300px);
+      font-weight: 200;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--text-1);
+      font-variant-numeric: tabular-nums;
+      transition: color var(--transition);
+      animation: breathe 9s ease-in-out infinite;
+      /* 防止换行导致跳动 */
+      white-space: nowrap;
+    }
+
+    /* 任务完成状态 */
+    .completed-heading {
+      font-size: clamp(2.2rem, 4.5vw, 5rem);
+      font-weight: 300;
+      letter-spacing: 0.06em;
+      color: var(--text-1);
+      transition: color var(--transition);
+    }
+    .cd-sub-label {
+      font-size: clamp(1.0rem, 1.6vw, 1.4rem);
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      color: var(--text-3);
+      transition: color var(--transition);
+    }
+    /* 次日倒计时 — 使用比主倒计时略小的尺寸 */
+    .cd-sub {
+      font-size: clamp(100px, 12vw, 185px);
+      font-weight: 200;
+      letter-spacing: -0.025em;
+      line-height: 1;
+      color: var(--text-1);
+      font-variant-numeric: tabular-nums;
+      transition: color var(--transition);
+      animation: breathe 9s ease-in-out infinite;
+      white-space: nowrap;
+    }
+
+    /* 当前时间 — 层级② 约为主倒计时 50–55% */
+    .current-time {
+      font-size: clamp(88px, 9.5vw, 148px);
+      font-weight: 200;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+      transition: color var(--transition);
+      white-space: nowrap;
+    }
+
+    /* 日期 — 层级③ */
+    .current-date {
+      font-size: clamp(1.1rem, 1.9vw, 1.7rem);
+      font-weight: 400;
+      letter-spacing: 0.10em;
+      color: var(--text-3);
+      transition: color var(--transition);
+    }
+
+    /* 励志标语 — 层级⑤ 毛玻璃胶囊 */
+    .quote-wrap { margin-top: clamp(0.3rem, 0.8vh, 0.9rem); }
+    .quote {
+      display: inline-block;
+      font-size: clamp(0.95rem, 1.4vw, 1.25rem);
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      color: var(--text-3);
+      background: var(--bg-glass);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.5em 2em;
+      box-shadow: var(--shadow-sm);
+      transition:
+        color var(--transition),
+        background var(--transition),
+        border-color var(--transition),
+        box-shadow var(--transition),
+        opacity 0.55s ease;
+    }
+    .quote.fading { opacity: 0; }
+
+    /* ── PAGE FOOTER ── */
+    .page-footer {
+      flex-shrink: 0;
+      margin-top: auto;
+    }
+
+    /* 高考倒计时 — 层级⑥ 低调，不抢焦点 */
+    .gaokao-bar {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.55em;
+      font-size: clamp(0.82rem, 1.1vw, 1.0rem);
+      font-weight: 400;
+      letter-spacing: 0.07em;
+      color: var(--text-4);
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 0.6em 2em;
+      box-shadow: var(--shadow-sm);
+      transition:
+        color var(--transition),
+        background var(--transition),
+        border-color var(--transition);
+    }
+    .gaokao-bar .gk-label { opacity: 0.75; }
+    .gaokao-bar .gk-time {
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+      color: var(--text-3);
+      letter-spacing: 0.04em;
+      transition: color var(--transition);
+    }
+
+    /* ════════════════════════════════════════════════════════
+       THEME PALETTE — 励志标语正下方（内联流）
+       ════════════════════════════════════════════════════════ */
+    .palette {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: clamp(0.4rem, 0.9vh, 1rem);
+    }
+    .palette-btn {
+      width: clamp(20px, 1.6vw, 26px);
+      height: clamp(20px, 1.6vw, 26px);
+      border-radius: 50%;
+      border: 2.5px solid transparent;
+      cursor: pointer;
+      outline: none;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.16);
+    }
+    .palette-btn:hover { transform: scale(1.22); }
+    .palette-btn.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,113,227,0.26);
+    }
+    .pb-light { background: #f5f5f7; }
+    .pb-dark  { background: #1c1c1e; }
+    .pb-blue  { background: #a8c8f0; }
+    .pb-cream { background: #f0ddb8; }
+    .pb-green { background: #b4e0bc; }
+    .pb-slate { background: #4a5068; }
+
+    /* 全屏提示 */
+    .fullscreen-hint {
+      position: fixed;
+      bottom: clamp(14px,2vh,24px);
+      right: clamp(18px,2.5vw,40px);
+      font-size: clamp(0.65rem,0.85vw,0.78rem);
+      letter-spacing: 0.06em;
+      color: var(--text-4);
+      opacity: 0.7;
+      transition: opacity 0.4s ease, color var(--transition);
+      pointer-events: none;
+    }
+
+    /* ════════════════════════════════════════════════════════
+       ANIMATIONS
+       ════════════════════════════════════════════════════════ */
+    /* ≤1% 呼吸感 */
+    @keyframes breathe {
+      0%, 100% { transform: scale(1.000); }
+      50%       { transform: scale(1.006); }
+    }
+
+    /* 减弱动效 */
+    @media (prefers-reduced-motion: reduce) {
+      .cd-main, .cd-sub { animation: none; }
+    }
+
+    /* ════════════════════════════════════════════════════════
+       RESPONSIVE
+       ════════════════════════════════════════════════════════ */
+    /* 小屏（平板竖屏 / 手机横屏）降一级 */
+    @media (max-width: 768px) {
+      body { padding: 3vh 4vw 2.5vh; }
+      .cd-main  { font-size: clamp(100px, 22vw, 200px); }
+      .cd-sub   { font-size: clamp(70px,  16vw, 130px); }
+      .current-time { font-size: clamp(52px, 11vw, 110px); }
+    }
+    /* 超宽屏 / 4K 电视 */
+    @media (min-width: 2560px) {
+      .cd-main  { font-size: 340px; }
+      .cd-sub   { font-size: 210px; }
+      .current-time { font-size: 170px; }
+      .school-line  { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+
+<body data-theme="light">
+
+  <!-- 全屏提示（固定右下角） -->
+  <div class="fullscreen-hint" id="fs-hint">按 F 键进入全屏</div>
+
+  <!-- ═══ 顶部：学校班级 ═══ -->
+  <header class="page-header">
+    <p class="school-line">
+      江苏省天一中学宛山湖分校
+      &ensp;·&ensp;
+      <span class="class-tag">高三（3）班</span>
+    </p>
+  </header>
+
+  <!-- ═══ 主体：智能倒计时 + 时间 ═══ -->
+  <main class="page-main" id="page-main">
+    <!-- 每秒由 JS 注入，初始空白 -->
+  </main>
+
+  <!-- ═══ 底部：高考倒计时 ═══ -->
+  <footer class="page-footer">
+    <div class="gaokao-bar">
+      <span class="gk-label">距离 2027 高考（2027-06-07 09:00）</span>
+      <span class="gk-time" id="gaokao-cd">——</span>
+    </div>
+  </footer>
+
+  <!-- ═══════════════════════════════════════════════════════
+       JAVASCRIPT
+       ═══════════════════════════════════════════════════════ -->
+  <script>
+    'use strict';
+
+    /* ──────────────────────────────────────────
+       常量
+    ────────────────────────────────────────── */
+    const GAOKAO_TS = new Date('2027-06-07T09:00:00').getTime();
+
+    // 励志标语（原版 + 新增）
+    const QUOTES = [
+      '一年后，山顶见。',
+      '乾坤未定，你我皆是黑马。',
+      '星光不负赶路人。',
+      '愿你提笔高考，落笔生花。',
+      '低头赶路，敬事如仪。',
+      '今天的努力，是明天的底气。',
+      '今日不肯埋头，明日何以抬头。',
+      '拼一年，赢一生。',
+      '没有等出来的辉煌，只有拼出来的精彩。',
+      '你刷过的题，终将照亮未来。',
+      '自律到极致，便是自由。',
+      '现在偷的懒，都会成为高考的遗憾。',
+      '愿你六月凯旋，不负三年寒窗。',
+    ];
+
+    const WEEKDAYS = ['日','一','二','三','四','五','六'];
+
+    // 晚自习时间节点（秒，从午夜零点算起）
+    const T1 = 19 * 3600 + 55 * 60; // 19:55
+    const T2 = 20 * 3600 + 20 * 60; // 20:20
+    const T3 = 21 * 3600 + 20 * 60; // 21:20
+
+    const QUOTE_INTERVAL = 30_000;   // 30 秒切换
+
+    /* ──────────────────────────────────────────
+       状态
+    ────────────────────────────────────────── */
+    let quoteIndex      = Math.floor(Math.random() * QUOTES.length);
+    let lastQuoteSwitch = Date.now();
+    let quoteEl         = null;   // 每次 innerHTML 更新后重新获取
+    let rafId           = null;   // requestAnimationFrame ID
+    let lastRenderedSec = -1;     // 防止同一秒重复渲染
+
+    /* ──────────────────────────────────────────
+       工具函数
+    ────────────────────────────────────────── */
+    const pad2 = n => (n < 10 ? '0' : '') + n;
+
+    /** 整数秒 → HH:MM:SS */
+    function hms(total) {
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      return `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+    }
+
+    /** 高考倒计时格式 */
+    function fmtGaokao(secs) {
+      const d = Math.floor(secs / 86400);
+      const h = Math.floor((secs % 86400) / 3600);
+      const m = Math.floor((secs % 3600)  / 60);
+      const s = secs % 60;
+      return `${d}&thinsp;天 &ensp;${pad2(h)}&thinsp;时 &ensp;${pad2(m)}&thinsp;分 &ensp;${pad2(s)}&thinsp;秒`;
+    }
+
+    /** 次日 19:55 的秒数 */
+    function secsTillTomorrow(now) {
+      const t = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 19, 55, 0, 0);
+      return Math.max(0, Math.round((t.getTime() - now.getTime()) / 1000));
+    }
+
+    /* ──────────────────────────────────────────
+       标语旋转（DOM 复用，避免 innerHTML 覆盖后丢失）
+    ────────────────────────────────────────── */
+    function maybeRotateQuote() {
+      const now = Date.now();
+      if (now - lastQuoteSwitch < QUOTE_INTERVAL) return;
+      lastQuoteSwitch = now;
+      if (!quoteEl) return;
+      quoteEl.classList.add('fading');
+      setTimeout(() => {
+        quoteIndex = (quoteIndex + 1) % QUOTES.length;
+        if (quoteEl) {
+          quoteEl.textContent = QUOTES[quoteIndex];
+          quoteEl.classList.remove('fading');
+        }
+      }, 550);
+    }
+
+    /* ──────────────────────────────────────────
+       主渲染（每秒调用一次）
+    ────────────────────────────────────────── */
+    const mainEl   = document.getElementById('page-main');
+    const gaokaoEl = document.getElementById('gaokao-cd');
+
+    function render(now) {
+      const H   = now.getHours();
+      const M   = now.getMinutes();
+      const S   = now.getSeconds();
+      const sec = H * 3600 + M * 60 + S; // 今日已过秒数
+
+      /* ── 主倒计时区域 HTML ── */
+      let html = '';
+
+      if (sec < T1) {
+        // 状态①：晚一还未开始
+        html = `
+          <p class="cd-label">距离晚一还有</p>
+          <p class="cd-main">${hms(T1 - sec)}</p>`;
+
+      } else if (sec < T2) {
+        // 状态②：晚一进行中，倒计时至晚二
+        html = `
+          <p class="cd-label">距离晚二还有</p>
+          <p class="cd-main">${hms(T2 - sec)}</p>`;
+
+      } else if (sec < T3) {
+        // 状态③：晚二进行中，倒计时至结束
+        html = `
+          <p class="cd-label">距离今天结束还有</p>
+          <p class="cd-main">${hms(T3 - sec)}</p>`;
+
+      } else {
+        // 状态④：今日任务完成
+        const toTmr = secsTillTomorrow(now);
+        html = `
+          <p class="completed-heading">今日学习任务已完成</p>
+          <p class="cd-sub-label">距离明天晚一还有</p>
+          <p class="cd-sub">${hms(toTmr)}</p>`;
+      }
+
+      /* ── 当前时间（层级②） ── */
+      html += `<p class="current-time">${pad2(H)}<span style="opacity:.6;animation:blink 1s step-start infinite">:</span>${pad2(M)}<span style="opacity:.6;animation:blink 1s step-start infinite">:</span>${pad2(S)}</p>`;
+
+      /* ── 日期（层级③） ── */
+      const yr  = now.getFullYear();
+      const mo  = now.getMonth() + 1;
+      const day = now.getDate();
+      const wd  = WEEKDAYS[now.getDay()];
+      html += `<p class="current-date">${yr}&thinsp;年&ensp;${mo}&thinsp;月&ensp;${day}&thinsp;日&emsp;星期${wd}</p>`;
+
+      /* ── 励志标语（层级⑤） ── */
+      html += `
+        <div class="quote-wrap">
+          <span class="quote" id="quote-el">${QUOTES[quoteIndex]}</span>
+        </div>`;
+
+      /* ── 主题调色板（励志标语正下方） ── */
+      const themes = ['light','dark','blue','cream','green','slate'];
+      const labels = ['浅色','深色','淡蓝','米白','浅绿','深灰'];
+      const curTheme = document.body.dataset.theme || 'light';
+      html += `<div class="palette" role="group" aria-label="主题切换">` +
+        themes.map((t, i) =>
+          `<button class="palette-btn pb-${t}${t === curTheme ? ' active' : ''}" data-theme="${t}" title="${labels[i]}" aria-label="${labels[i]}"></button>`
+        ).join('') +
+        `</div>`;
+
+      /* ── 写入 DOM ── */
+      mainEl.innerHTML = html;
+      quoteEl = document.getElementById('quote-el');
+
+      /* ── 重新绑定主题按钮事件 ── */
+      mainEl.querySelectorAll('.palette-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.body.dataset.theme = btn.dataset.theme;
+          mainEl.querySelectorAll('.palette-btn').forEach(b =>
+            b.classList.toggle('active', b === btn)
+          );
+        });
+      });
+
+      /* ── 高考倒计时 ── */
+      const gSecs = Math.max(0, Math.round((GAOKAO_TS - now.getTime()) / 1000));
+      gaokaoEl.innerHTML = fmtGaokao(gSecs);
+
+      /* ── 标语轮换 ── */
+      maybeRotateQuote();
+    }
+
+    /* ──────────────────────────────────────────
+       精准定时器（requestAnimationFrame + 秒级去重）
+       优点：无漂移、无跳秒、不阻塞主线程
+    ────────────────────────────────────────── */
+    function tick() {
+      const now = new Date();
+      const s   = now.getSeconds();
+
+      if (s !== lastRenderedSec) {
+        lastRenderedSec = s;
+        render(now);
+      }
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    /* 页面可见性 API：后台标签页暂停 RAF，恢复时立刻渲染 */
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        cancelAnimationFrame(rafId);
+      } else {
+        lastRenderedSec = -1; // 强制立即重绘
+        tick();
+      }
+    });
+
+    /* 主题切换绑定：在 render() 内每帧重建，无需独立监听器 */
+
+    /* ──────────────────────────────────────────
+       全屏（F 键切换）
+    ────────────────────────────────────────── */
+    const fsHint = document.getElementById('fs-hint');
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+        fsHint.textContent = '按 F 键退出全屏';
+      } else {
+        document.exitFullscreen().catch(() => {});
+        fsHint.textContent = '按 F 键进入全屏';
+      }
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        toggleFullscreen();
+      }
+    });
+
+    // 全屏状态变化同步提示文字
+    document.addEventListener('fullscreenchange', () => {
+      fsHint.textContent = document.fullscreenElement
+        ? '按 F 键退出全屏'
+        : '按 F 键进入全屏';
+    });
+
+    /* ──────────────────────────────────────────
+       冒号闪烁 keyframe（动态注入，避免全局污染）
+    ────────────────────────────────────────── */
+    const blinkStyle = document.createElement('style');
+    blinkStyle.textContent = `
+      @keyframes blink {
+        0%,49% { opacity: .6; }
+        50%,100%{ opacity: .15; }
+      }
+    `;
+    document.head.appendChild(blinkStyle);
+
+    /* ──────────────────────────────────────────
+       启动
+    ────────────────────────────────────────── */
+    document.body.focus();
+    tick();
+  </script>
+</body>
+</html>
