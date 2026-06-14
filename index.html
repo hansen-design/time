@@ -434,9 +434,10 @@
     const WEEKDAYS = ['日','一','二','三','四','五','六'];
 
     // 晚自习时间节点（秒，从午夜零点算起）
-    const T1 = 19 * 3600 + 55 * 60; // 19:55
-    const T2 = 20 * 3600 + 20 * 60; // 20:20
-    const T3 = 21 * 3600 + 20 * 60; // 21:20
+    const T0 = 18 * 3600;            // 18:00  晚一上课
+    const T1 = 19 * 3600 + 55 * 60; // 19:55  晚一下课 / 晚二上课前
+    const T2 = 20 * 3600 + 20 * 60; // 20:20  晚二结束
+    const T3 = 21 * 3600 + 20 * 60; // 21:20  今日结束
 
     const QUOTE_INTERVAL = 30_000;   // 30 秒切换
 
@@ -510,26 +511,32 @@
       /* ── 主倒计时区域 HTML ── */
       let html = '';
 
-      if (sec < T1) {
-        // 状态①：晚一还未开始
+      if (sec < T0) {
+        // 状态①：18:00 前，倒计时至晚一上课
         html = `
           <p class="cd-label">距离晚一还有</p>
+          <p class="cd-main">${hms(T0 - sec)}</p>`;
+
+      } else if (sec < T1) {
+        // 状态②：晚一上课中（18:00–19:55），倒计时至晚一下课
+        html = `
+          <p class="cd-label">距离晚一下课还有</p>
           <p class="cd-main">${hms(T1 - sec)}</p>`;
 
       } else if (sec < T2) {
-        // 状态②：晚一进行中，倒计时至晚二
+        // 状态③：19:55–20:20，倒计时至晚二结束
         html = `
           <p class="cd-label">距离晚二还有</p>
           <p class="cd-main">${hms(T2 - sec)}</p>`;
 
       } else if (sec < T3) {
-        // 状态③：晚二进行中，倒计时至结束
+        // 状态④：20:20–21:20，倒计时至今日结束
         html = `
           <p class="cd-label">距离今天结束还有</p>
           <p class="cd-main">${hms(T3 - sec)}</p>`;
 
       } else {
-        // 状态④：今日任务完成
+        // 状态⑤：21:20 后，今日任务完成
         const toTmr = secsTillTomorrow(now);
         html = `
           <p class="completed-heading">今日学习任务已完成</p>
